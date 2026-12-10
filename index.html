@@ -1,67 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Teachable Machine Image Model</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background-color: #f4f6f8;
-        color: #222;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        margin: 0;
-      }
-
-      .card {
-        background: #ffffff;
-        padding: 28px;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        width: 300px;
-      }
-
-      .card > div:first-child {
-        font-size: 20px;
-        font-weight: bold;
-        margin-bottom: 16px;
-      }
-
-      button {
-        background-color: #2563eb;
-        color: white;
-        border: none;
-        padding: 10px 24px;
-        font-size: 16px;
-        border-radius: 6px;
-        cursor: pointer;
-        margin-bottom: 16px;
-      }
-
-      button:hover {
-        background-color: #1d4ed8;
-      }
-
-      #webcam-container canvas {
-        border-radius: 8px;
-        margin-bottom: 12px;
-      }
-
-      #label-container div {
-        background: #f1f5f9;
-        padding: 8px;
-        margin: 6px 0;
-        border-radius: 6px;
-        font-weight: bold;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
 <div>Teachable Machine Image Model</div>
 <button type="button" onclick="init()">Start</button>
 <div id="webcam-container"></div>
@@ -73,7 +9,7 @@
     // https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image
 
     // the link to your model provided by Teachable Machine export panel
-    const URL = "./my_model/";
+    const URL = "{{URL}}";
 
     let model, webcam, labelContainer, maxPredictions;
 
@@ -121,6 +57,3 @@
         }
     }
 </script>
-    </div>
-  </body>
-</html>
