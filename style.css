@@ -1,0 +1,36 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0b1120;
+  color: #f1f5f9;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+/* Navigation Bar */
+.navbar {
+  background-color: #111827;
+  border-bottom: 2px solid #1e293b;
+  padding: 16px 24px;
+}
+
+.nav-container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.brand {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.brand-badge {
+  background-color: #2563eb;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-right: 6px;
+}
