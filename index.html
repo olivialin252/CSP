@@ -201,12 +201,46 @@
         font-size: 16px;
         font-weight: bold;
         cursor: pointer;
-        margin-bottom: 18px;
+        margin-bottom: 14px;
         transition: background-color 0.2s ease;
       }
 
       .tm-start-btn:hover {
         background-color: #1d4ed8;
+      }
+
+      .tm-start-btn:disabled {
+        background-color: #475569;
+        cursor: not-allowed;
+      }
+
+      #tm-status {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 14px;
+      }
+
+      #tm-status.error {
+        color: #fca5a5;
+        background-color: #3b1219;
+        border: 1px solid #ef4444;
+        padding: 10px 14px;
+        border-radius: 8px;
+        max-width: 520px;
+        margin: 0 auto 14px auto;
+      }
+
+      .fallback-box {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed #334155;
+        font-size: 13px;
+        color: #94a3b8;
+      }
+
+      .fallback-box input[type="file"] {
+        margin-top: 8px;
+        color: #cbd5e1;
       }
 
       #webcam-container canvas {
@@ -486,9 +520,16 @@
 
         <div class="tm-widget">
           <div class="tm-title">Teachable Machine Image Model</div>
-          <button type="button" class="tm-start-btn" onclick="init()">Start</button>
+          <button type="button" id="start-btn" class="tm-start-btn" onclick="init()">Start</button>
+          <div id="tm-status">Click "Start" to load <code>./my_model/</code> and enable your webcam.</div>
           <div id="webcam-container"></div>
           <div id="label-container"></div>
+
+          <!-- Optional Local File Fallback (works even without a web server!) -->
+          <div class="fallback-box">
+            <div>Opened directly from your computer without a server? Select your 3 downloaded files (<code>model.json</code>, <code>metadata.json</code>, <code>weights.bin</code>) together:</div>
+            <input type="file" id="model-files" multiple accept=".json,.bin" onchange="loadFromSelectedFiles(this.files)" />
+          </div>
         </div>
       </div>
 
@@ -584,49 +625,46 @@
       <p>FocusGuard • Built to explain the cognitive impact of phone interruptions and promote deep focus.</p>
     </div>
 
-    <!-- Teachable Machine Scripts -->
+    <!-- Your Exact Teachable Machine Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
     <script type="text/javascript">
+        // More API functions here:
+        // https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image
+
+        // the link to your model provided by Teachable Machine export panel
         const URL = "./my_model/";
 
         let model, webcam, labelContainer, maxPredictions;
+        let isRunning = false;
 
-        async function init() {
-            const modelURL = URL + "model.json";
-            const metadataURL = URL + "metadata.json";
-
-            model = await tmImage.load(modelURL, metadataURL);
+        async function startWebcamAndLoop() {
             maxPredictions = model.getTotalClasses();
 
-            const flip = true;
-            webcam = new tmImage.Webcam(200, 200, flip);
-            await webcam.setup();
+            // Convenience function to setup a webcam
+            const flip = true; // whether to flip the webcam
+            webcam = new tmImage.Webcam(200, 200, flip); // width, height, flip
+            await webcam.setup(); // request access to the webcam
             await webcam.play();
+            isRunning = true;
             window.requestAnimationFrame(loop);
 
-            document.getElementById("webcam-container").appendChild(webcam.canvas);
+            // append elements to the DOM
+            const webcamContainer = document.getElementById("webcam-container");
+            webcamContainer.innerHTML = "";
+            webcamContainer.appendChild(webcam.canvas);
+
             labelContainer = document.getElementById("label-container");
-            for (let i = 0; i < maxPredictions; i++) {
+            labelContainer.innerHTML = "";
+            for (let i = 0; i < maxPredictions; i++) { // and class labels
                 labelContainer.appendChild(document.createElement("div"));
             }
+
+            const statusEl = document.getElementById("tm-status");
+            statusEl.className = "";
+            statusEl.textContent = "Model active — watching for phone pick-ups.";
         }
 
-        async function loop() {
-            webcam.update();
-            await predict();
-            window.requestAnimationFrame(loop);
-        }
-
-        async function predict() {
-            const prediction = await model.predict(webcam.canvas);
-            for (let i = 0; i < maxPredictions; i++) {
-                const classPrediction =
-                    prediction[i].className + ": " + prediction[i].probability.toFixed(2);
-                labelContainer.childNodes[i].innerHTML = classPrediction;
-            }
-        }
-    </script>
-
-  </body>
-</html>
+        // Load the image model and setup the webcam
+        async function init() {
+            if
